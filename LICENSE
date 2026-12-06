@@ -1,0 +1,32 @@
+GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) 2026 AdClear 项目作者
+
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+---
+
+【许可说明】
+
+本仓库代码依据 GNU GPL v3 授权。你可以自由使用、修改、分发，
+但任何分发或衍生作品必须同样以 GPL-3.0 开源，并保留本版权声明。
+
+本项目为开源、非盈利项目，不破解任何 App、不修改其内容、
+不绕过付费墙，仅处理广告展示层。
+
+欢迎在遵守 GPL-3.0 的前提下学习、使用、改进本项目。
