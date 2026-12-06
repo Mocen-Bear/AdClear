@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AdClear</string>
+    <string name="app_tagline">AdClear · 本地去广告</string>
+
+    <string name="accessibility_service_label">AdClear · 自动跳过开屏广告</string>
+    <string name="accessibility_description">AdClear 会识别并点击“跳过”“关闭”等按钮，只在你选择的应用中生效。所有识别都在本机完成，不会上传屏幕内容。</string>
+    <string name="accessibility_summary">自动跳过开屏广告和弹窗广告</string>
+
+    <string name="notif_channel_vpn">本地 DNS 过滤</string>
+    <string name="notif_vpn_title">AdClear 正在过滤广告域名</string>
+    <string name="notif_vpn_text">所有 DNS 请求只在本机处理</string>
+    <string name="vpn_session">AdClear DNS 过滤</string>
+
+    <string name="accessibility_settings">无障碍设置</string>
+    <string name="app_settings">应用设置</string>
+
+    <string name="action_refresh">刷新</string>
+    <string name="action_settings">设置</string>
+    <string name="action_clear">清零</string>
+    <string name="action_enable">去开启</string>
+    <string name="lang_toggle">EN</string>
+
+    <string name="master_title">总开关</string>
+    <string name="master_on">正在保护你的手机</string>
+    <string name="master_off">已暂停，跳过和 DNS 过滤都会停止</string>
+
+    <string name="status_title">运行状态</string>
+    <string name="status_local">本机处理</string>
+    <string name="status_a11y_title">无障碍服务</string>
+    <string name="status_a11y_on">已开启，可以自动点击“跳过”</string>
+    <string name="status_a11y_off">未开启，无法自动跳过开屏广告</string>
+    <string name="status_dns_title">本地 DNS 过滤</string>
+    <string name="status_dns_sub">只拦截广告域名，不改变正常上网</string>
+
+    <string name="stats_title">效果统计</string>
+    <string name="stats_skipped">跳过广告</string>
+    <string name="stats_saved">预计节省</string>
+    <string name="stats_blocked">拦截域名</string>
+    <string name="stats_seconds">%d 秒</string>
+    <string name="stats_minutes">%d 分钟</string>
+
+    <string name="rules_title">规则库</string>
+    <string name="rules_sub">内置 + 自定义 · %1$d 条 · v%2$d</string>
+    <string name="rules_local">本地</string>
+    <string name="rules_import">从剪贴板导入</string>
+    <string name="rules_reset">恢复内置</string>
+    <string name="rules_reset_title">恢复内置规则？</string>
+    <string name="rules_reset_body">会删除你导入的自定义规则，内置规则不受影响。</string>
+    <string name="rules_reset_confirm">恢复</string>
+    <string name="rules_reset_cancel">取消</string>
+    <string name="rules_reset_done">已恢复内置规则</string>
+    <string name="rules_clip_empty">剪贴板里没有规则 JSON</string>
+    <string name="rules_import_ok">已导入 %d 条规则</string>
+    <string name="rules_import_fail">导入失败：%s</string>
+
+    <string name="apps_title">应用白名单</string>
+    <string name="apps_sub">只在你勾选的应用里自动跳过广告</string>
+    <string name="apps_search">搜索应用</string>
+    <string name="apps_show_system">显示系统应用</string>
+    <string name="apps_enable_all">全部开启</string>
+    <string name="apps_disable_all">全部关闭</string>
+    <string name="apps_empty_perm">没有读取到已安装的应用，请检查权限后刷新</string>
+    <string name="apps_empty_search">没有找到匹配的应用</string>
+
+    <string name="footer_privacy">所有识别都在本机完成 · 不上传屏幕内容</string>
+    <string name="footer_open">开源 · 不破解会员 · 不屏蔽付费内容</string>
+
+    <string name="keepalive_vivo">vivo 需在应用信息里允许自启动和后台高耗电</string>
+    <string name="keepalive_xiaomi">小米需在应用信息里允许自启动并关闭省电限制</string>
+    <string name="keepalive_oppo">OPPO 需在应用信息里允许自启动和后台运行</string>
+    <string name="keepalive_huawei">华为需在应用信息里允许自启动和管理后台活动</string>
+    <string name="keepalive_samsung">三星需在应用信息里关闭“使电池优化”并允许后台活动</string>
+    <string name="keepalive_generic">如被系统清理，请在应用信息里允许自启动和后台运行</string>
+</resources>

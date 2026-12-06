@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AdClear</string>
+    <string name="app_tagline">AdClear · Local ad blocker</string>
+
+    <string name="accessibility_service_label">AdClear · Skip splash ads</string>
+    <string name="accessibility_description">AdClear detects and taps buttons like “Skip” or “Close” only in the apps you choose. All detection runs on this device; your screen is never uploaded.</string>
+    <string name="accessibility_summary">Skip splash and pop-up ads automatically</string>
+
+    <string name="notif_channel_vpn">Local DNS filter</string>
+    <string name="notif_vpn_title">AdClear is filtering ad domains</string>
+    <string name="notif_vpn_text">All DNS requests are handled on this device</string>
+    <string name="vpn_session">AdClear DNS filter</string>
+
+    <string name="accessibility_settings">Accessibility settings</string>
+    <string name="app_settings">App settings</string>
+
+    <string name="action_refresh">Refresh</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_clear">Reset</string>
+    <string name="action_enable">Enable</string>
+    <string name="lang_toggle">中</string>
+
+    <string name="master_title">Master switch</string>
+    <string name="master_on">Protecting your phone</string>
+    <string name="master_off">Paused — skipping and DNS filtering are off</string>
+
+    <string name="status_title">Status</string>
+    <string name="status_local">On-device</string>
+    <string name="status_a11y_title">Accessibility service</string>
+    <string name="status_a11y_on">Enabled, can tap “Skip” automatically</string>
+    <string name="status_a11y_off">Disabled, cannot skip splash ads automatically</string>
+    <string name="status_dns_title">Local DNS filter</string>
+    <string name="status_dns_sub">Blocks ad domains only, normal browsing is unaffected</string>
+
+    <string name="stats_title">Statistics</string>
+    <string name="stats_skipped">Ads skipped</string>
+    <string name="stats_saved">Time saved</string>
+    <string name="stats_blocked">Domains blocked</string>
+    <string name="stats_seconds">%d s</string>
+    <string name="stats_minutes">%d min</string>
+
+    <string name="rules_title">Rules</string>
+    <string name="rules_sub">Built-in + custom · %1$d rules · v%2$d</string>
+    <string name="rules_local">Local</string>
+    <string name="rules_import">Import from clipboard</string>
+    <string name="rules_reset">Restore built-in</string>
+    <string name="rules_reset_title">Restore built-in rules?</string>
+    <string name="rules_reset_body">Your imported custom rules will be deleted. Built-in rules are kept.</string>
+    <string name="rules_reset_confirm">Restore</string>
+    <string name="rules_reset_cancel">Cancel</string>
+    <string name="rules_reset_done">Built-in rules restored</string>
+    <string name="rules_clip_empty">No rules JSON in clipboard</string>
+    <string name="rules_import_ok">Imported %d rules</string>
+    <string name="rules_import_fail">Import failed: %s</string>
+
+    <string name="apps_title">App whitelist</string>
+    <string name="apps_sub">Ads are skipped only in the apps you select</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_show_system">Show system apps</string>
+    <string name="apps_enable_all">Enable all</string>
+    <string name="apps_disable_all">Disable all</string>
+    <string name="apps_empty_perm">No installed apps found. Check permissions and refresh.</string>
+    <string name="apps_empty_search">No matching apps</string>
+
+    <string name="footer_privacy">All detection happens on this device · screen is never uploaded</string>
+    <string name="footer_open">Open source · no membership cracking · no paywall bypass</string>
+
+    <string name="keepalive_vivo">On vivo, allow auto-start and high background power usage in app info</string>
+    <string name="keepalive_xiaomi">On Xiaomi, allow auto-start and remove battery saver limits in app info</string>
+    <string name="keepalive_oppo">On OPPO, allow auto-start and background running in app info</string>
+    <string name="keepalive_huawei">On Huawei, allow auto-start and manage background activity in app info</string>
+    <string name="keepalive_samsung">On Samsung, turn off “Put app to sleep” and allow background activity</string>
+    <string name="keepalive_generic">If the system stops it, allow auto-start and background running in app info</string>
+</resources>
