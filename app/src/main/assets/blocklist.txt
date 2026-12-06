@@ -1,0 +1,54 @@
+# AdClear 内置广告域名种子列表
+# 每行一个域名，也兼容 hosts 格式：0.0.0.0 example.com
+# 只拦截广告/归因/统计域名，不要加入 App 的核心 API 域名。
+
+# Google / 通用广告
+doubleclick.net
+googleadservices.com
+googlesyndication.com
+adservice.google.com
+admob.com
+applovin.com
+unityads.unity3d.com
+inmobi.com
+chartboost.com
+vungle.com
+supersonicads.com
+ironsrc.com
+tapjoy.com
+adcolony.com
+fyber.com
+smaato.net
+pubmatic.com
+rubiconproject.com
+openx.net
+criteo.com
+taboola.com
+outbrain.com
+
+# 国内广告平台
+gdt.qq.com
+pgdt.qq.com
+adsmind.gdt.qq.com
+cpro.baidu.com
+pos.baidu.com
+cbjs.baidu.com
+eclick.baidu.com
+tanx.com
+alimama.com
+pangolin-sdk-toutiao.com
+pangolin.snssdk.com
+ad.toutiao.com
+admaster.com.cn
+miaozhen.com
+mediav.com
+ipinyou.com
+sax.sina.com.cn
+sinaads.com
+
+# 统计 / 归因
+umeng.com
+umeng.co
+cnzz.com
+appsflyer.com
+adjust.com
