@@ -36,6 +36,9 @@ class SkipAccessibilityService : AccessibilityService() {
     /** 每个包本轮是否已经结束开屏扫描（用户已操作或已到窗口末尾）。 */
     private val splashDone = HashSet<String>()
 
+    /** 每个包的实际开屏窗口长度：有专属规则时只按专属规则，没有时才用 `*` 通用规则。 */
+    private val splashWindowMs = HashMap<String, Long>()
+
     private var lastPackage = ""
     private var lastClickAt = 0L
     private var clicksThisLaunch = 0
@@ -48,6 +51,7 @@ class SkipAccessibilityService : AccessibilityService() {
         prefs = Prefs(this)
         rules = RuleRepository(this)
         rules.load()
+        resetState()
         Log.d(TAG, "service connected, rules=${rules.count}")
     }
 
@@ -60,10 +64,20 @@ class SkipAccessibilityService : AccessibilityService() {
 
         val now = SystemClock.elapsedRealtime()
         if (pkg != lastPackage) {
+            // 只有从系统桌面 / 启动器切进来，才算一次真正的应用启动。
+            // 应用内部活动切换（如广告页 → 首页）不应重开扫描窗口，否则会误点子页面。
+            val fromLauncher = lastPackage.isBlank() || lastPackage == launcherPackage()
+            // 切到新包：清掉旧包的轮询和过期状态。
+            if (polling && pollingPackage != pkg) stopPolling()
             lastPackage = pkg
-            launchAt[pkg] = now
+            launchAt.clear()
+            splashDone.clear()
             clicksThisLaunch = 0
-            splashDone.remove(pkg)
+            // 只有从桌面 / 启动器进入本包时才开启新一轮扫描窗口；
+            // 包内页面切换（如广告页 → 首页）不重开，避免误点子页面。
+            if (fromLauncher) {
+                launchAt[pkg] = now
+            }
         }
 
         if (!prefs.masterEnabled || !prefs.isAppEnabled(pkg)) return
@@ -92,8 +106,12 @@ class SkipAccessibilityService : AccessibilityService() {
 
             AccessibilityEvent.TYPE_VIEW_CLICKED,
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
-                // 用户已经动手，开屏阶段结束，不再扫开屏，避免误点。
-                splashDone.add(pkg)
+                // 不再因任意一次用户触摸就永久结束开屏扫描。
+                // 只处理真正的页面切换：若窗口类名变化，说明广告页可能已离开。
+                val activity = e.className?.toString().orEmpty()
+                if (activity.isNotBlank() && activity != lastActivity[pkg]) {
+                    lastActivity[pkg] = activity
+                }
             }
         }
     }
@@ -101,7 +119,29 @@ class SkipAccessibilityService : AccessibilityService() {
     private fun inSplashWindow(pkg: String, now: Long): Boolean {
         if (pkg in splashDone) return false
         val start = launchAt[pkg] ?: return false
-        return now - start < WINDOW_MS
+        return now - start < windowFor(pkg)
+    }
+
+    /**
+     * 取该包的开屏窗口长度。
+     *
+     * 专属规则优先：该包有专属规则时只按专属规则的最大 windowMs 计算，
+     * 不混用 `*` 通用规则，避免通用规则把不该扫的包撑长窗口造成误点。
+     * 只有该包完全没有专属规则时，才退回 `*` 通用规则。
+     * 都没有时以内置 6 秒兜底。
+     */
+    private fun windowFor(pkg: String): Long {
+        splashWindowMs[pkg]?.let { return it }
+        val dedicated = rules.packageRules(pkg)
+        val candidates = if (dedicated.isNotEmpty()) dedicated else rules.genericRules()
+        var max = WINDOW_MS
+        candidates.forEach { rule ->
+            if (rule.trigger == com.adoff.app.rules.RuleTrigger.SPLASH && rule.windowMs > max) {
+                max = rule.windowMs
+            }
+        }
+        splashWindowMs[pkg] = max
+        return max
     }
 
     private fun startPolling(pkg: String) {
@@ -119,6 +159,9 @@ class SkipAccessibilityService : AccessibilityService() {
 
         val now = SystemClock.elapsedRealtime()
         if (!inSplashWindow(pkg, now)) {
+            // 窗口结束：清掉本轮状态，避免切包后残留脏数据。
+            launchAt.remove(pkg)
+            splashDone.remove(pkg)
             stopPolling()
             return
         }
@@ -130,6 +173,14 @@ class SkipAccessibilityService : AccessibilityService() {
     private fun stopPolling() {
         polling = false
         pollingPackage = ""
+    }
+
+    /** 系统桌面 / 启动器包名，用来区分"从桌面进入应用"和"应用内部页面切换"。 */
+    private fun launcherPackage(): String {
+        val intent = android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .addCategory(android.content.Intent.CATEGORY_HOME)
+        val resolved = packageManager.resolveActivity(intent, 0) ?: return ""
+        return resolved.activityInfo?.packageName.orEmpty()
     }
 
     /** 开屏扫描：只匹配 SPLASH 规则。 */
@@ -144,8 +195,8 @@ class SkipAccessibilityService : AccessibilityService() {
         val found = scan(pkg, splashOnly = true) ?: return
         clicksThisLaunch++
         lastClickAt = now
-        // 点中之后本包开屏阶段结束，不再继续扫。
-        splashDone.add(pkg)
+        // 点中后不结束整轮扫描：保留窗口，靠 MAX_CLICKS 和 CLICK_GAP_MS 防连点，
+        // 这样换图、第一次没点到真正可点节点时还有重试机会。
         Log.d(TAG, "clicked ${found} in $pkg")
     }
 
@@ -158,6 +209,18 @@ class SkipAccessibilityService : AccessibilityService() {
         val found = scan(pkg, splashOnly = false) ?: return
         lastClickAt = now
         Log.d(TAG, "clicked anytime $found in $pkg")
+    }
+
+    /** 清理状态，服务重连或规则重载后调用。 */
+    private fun resetState() {
+        handler.removeCallbacksAndMessages(null)
+        stopPolling()
+        launchAt.clear()
+        splashDone.clear()
+        splashWindowMs.clear()
+        lastActivity.clear()
+        lastPackage = ""
+        clicksThisLaunch = 0
     }
 
     private fun scan(pkg: String, splashOnly: Boolean): String? {

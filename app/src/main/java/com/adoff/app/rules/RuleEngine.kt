@@ -97,20 +97,18 @@ object RuleEngine {
         val desc = node.contentDescription?.toString().orEmpty()
         val viewId = node.viewIdResourceName.orEmpty()
 
-        var checked = false
-        selector.textRegex?.let {
-            checked = true
-            if (!it.containsMatchIn(text)) return false
-        }
-        selector.descRegex?.let {
-            checked = true
-            if (!it.containsMatchIn(desc)) return false
-        }
-        selector.viewIdRegex?.let {
-            checked = true
-            if (!it.containsMatchIn(viewId)) return false
-        }
-        if (!checked) return false
+        // 一条选择器里若写了多个条件，按 OR 匹配：文字 / 描述 / id 命中任意一个即可。
+        // 这样一条选择器可以同时兜住"跳过"按钮在不同机型上的不同暴露方式，
+        // 而不是要求 text 和 viewId 同时成立（那通常不会发生）。
+        val hasCondition = selector.textRegex != null ||
+            selector.descRegex != null ||
+            selector.viewIdRegex != null
+        if (!hasCondition) return false
+
+        val matched = (selector.textRegex?.containsMatchIn(text) == true) ||
+            (selector.descRegex?.containsMatchIn(desc) == true) ||
+            (selector.viewIdRegex?.containsMatchIn(viewId) == true)
+        if (!matched) return false
         if (!inRegion(node, selector.region, width, height)) return false
 
         return node.isClickable || hasClickableAncestor(node)

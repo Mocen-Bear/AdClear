@@ -45,6 +45,13 @@ class RuleRepository(private val context: Context) {
     fun forPackage(packageName: String): List<AdRule> =
         byPackage[packageName].orEmpty() + genericRules
 
+    /** 只返回该包专属规则，不含 `*` 通用规则；用于开屏窗口计算。 */
+    fun packageRules(packageName: String): List<AdRule> =
+        byPackage[packageName].orEmpty()
+
+    /** 只返回 `*` 通用规则。 */
+    fun genericRules(): List<AdRule> = genericRules
+
     fun import(json: String): Int {
         require(json.length <= 500_000) { "规则文件太大" }
         val parsed = parse(json) ?: error("规则格式不正确")
