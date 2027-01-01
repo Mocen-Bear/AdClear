@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import com.adoff.app.data.Prefs
 import com.adoff.app.rules.RuleEngine
 import com.adoff.app.rules.RuleRepository
@@ -238,14 +239,58 @@ class SkipAccessibilityService : AccessibilityService() {
             width = width,
             height = height,
             splashOnly = splashOnly
-        ) ?: return null
+        )
 
-        return if (RuleEngine.click(this, target)) {
-            prefs.incSkipped()
-            target.rule.id
-        } else {
-            null
+        if (target != null) {
+            return if (RuleEngine.click(this, target)) {
+                prefs.incSkipped()
+                target.rule.id
+            } else {
+                null
+            }
         }
+
+        // 选择器全没命中：如果开屏窗口内，尝试用规则里配置的坐标兜底。
+        // 这是最后手段，只在规则显式写了 coord 时才启用；
+        // 并且先确认当前屏幕确实像是开屏广告，避免在子页面误点。
+        if (!splashOnly) return null
+        val coordRule = packageRules.firstOrNull {
+            it.trigger == com.adoff.app.rules.RuleTrigger.SPLASH && it.hasCoordFallback
+        } ?: return null
+        if (!looksLikeSplash(root, pkg)) return null
+        if (!RuleEngine.tapRuleCoord(this, coordRule, width, height)) return null
+        prefs.incSkipped()
+        Log.d(TAG, "coord-clicked ${coordRule.id} in $pkg")
+        return coordRule.id
+    }
+
+    /**
+     * 粗略判断当前界面是否还在开屏广告：
+     * 开屏页通常整屏是广告图的少数节点，可点击节点极少（只有“跳过”）。
+     * 只是给坐标兜底加一道保险，宁可漏点也不在子页面乱点。
+     */
+    private fun looksLikeSplash(root: AccessibilityNodeInfo, pkg: String): Boolean {
+        if (root.packageName?.toString() != pkg) return false
+        return countClickable(root) <= 1
+    }
+
+    /** 统计可见的、可点击的节点数量。 */
+    private fun countClickable(root: AccessibilityNodeInfo): Int {
+        val stack = ArrayDeque<AccessibilityNodeInfo>()
+        stack.add(root)
+        var count = 0
+        var visited = 0
+        while (stack.isNotEmpty() && visited < 1_500) {
+            val node = stack.removeLast()
+            visited++
+            if (!node.isVisibleToUser) continue
+            if (node.isClickable) count++
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { stack.add(it) }
+            }
+            if (count > 1) return count
+        }
+        return count
     }
 
     private fun screenSize(): Pair<Int, Int> {

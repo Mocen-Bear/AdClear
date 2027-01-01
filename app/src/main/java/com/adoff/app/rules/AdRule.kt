@@ -31,5 +31,16 @@ data class AdRule(
     val activityRegex: Regex? = null,
     val windowMs: Long = 8_000L,
     val trigger: RuleTrigger = RuleTrigger.SPLASH,
-    val selectors: List<Selector>
-)
+    val selectors: List<Selector>,
+    /**
+     * 可选：按屏幕比例的位置兜底点击，仅用于无障碍节点完全读不到“跳过”的开屏广告。
+     * 值为 x/y 相对屏幕的 0~1 比例，比如 0.9/0.08 表示靠右上角。
+     * 只有在选择器全部匹配失败、且仍处于开屏窗口内时才会使用，默认 null 不启用。
+     */
+    val coordX: Float? = null,
+    val coordY: Float? = null
+) {
+    /** 是否配置了坐标兜底。 */
+    val hasCoordFallback: Boolean
+        get() = coordX != null && coordY != null
+}

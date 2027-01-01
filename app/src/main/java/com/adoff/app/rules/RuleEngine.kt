@@ -76,13 +76,32 @@ object RuleEngine {
         target.node.getBoundsInScreen(rect)
         if (rect.width() <= 0 || rect.height() <= 0) return false
 
-        val path = Path().apply {
-            moveTo(rect.exactCenterX(), rect.exactCenterY())
-        }
+        return tap(service, rect.exactCenterX(), rect.exactCenterY())
+    }
+
+    /** 在屏幕指定坐标做一次短按手势。 */
+    fun tap(service: AccessibilityService, x: Float, y: Float): Boolean {
+        val path = Path().apply { moveTo(x, y) }
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, 50))
             .build()
         return service.dispatchGesture(gesture, null, null)
+    }
+
+    /**
+     * 按规则里的比例坐标兜底点击（coordX/coordY 为 0~1 的屏幕比例）。
+     * 只应在选择器完全匹配不到节点、且确知该广告的跳过按钮固定在屏幕某处时使用。
+     */
+    fun tapRuleCoord(
+        service: AccessibilityService,
+        rule: AdRule,
+        width: Int,
+        height: Int
+    ): Boolean {
+        val x = rule.coordX ?: return false
+        val y = rule.coordY ?: return false
+        if (width <= 0 || height <= 0) return false
+        return tap(service, width * x, height * y)
     }
 
     private fun matches(

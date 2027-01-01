@@ -26,21 +26,25 @@
         { "text": "^\\s*跳过广告\\s*$", "region": "any" },
         { "desc": "^\\s*跳过(?:\\s*\\d+\\s*[sS秒]?)?\\s*$", "region": "topRight" },
         { "viewId": ".*:id/(skip|ad_skip|skip_ad|skipAd|splash_skip)$", "region": "topRight" }
-      ]
+      ],
+      "coord": [0.9, 0.08]
     },
     {
       "id": "generic_splash",
       "package": "*",
       "activity": ".*",
-      "windowMs": 5000,
+      "windowMs": 8000,
       "trigger": "splash",
       "selectors": [
         { "text": "^\\s*跳过\\s*\\d+\\s*[sS秒]?\\s*$", "region": "topRight" },
         { "text": "^\\s*\\d+\\s*[sS秒]?\\s*跳过\\s*$", "region": "topRight" },
         { "text": "^\\s*跳过广告\\s*$", "region": "topRight" },
+        { "text": "^\\s*跳过(?:\\s*\\d+\\s*[sS秒]?)?\\s*$", "region": "any" },
+        { "desc": "^\\s*跳过(?:\\s*\\d+\\s*[sS秒]?)?\\s*$", "region": "any" },
         { "text": "^\\s*跳过\\s*\\d+\\s*[sS秒]?\\s*$", "region": "bottom" },
         { "viewId": ".*:id/(skip|splash_skip|ad_skip|skip_ad|adSkip)$", "region": "topRight" }
-      ]
+      ],
+      "coord": [0.9, 0.08]
     },
     {
       "id": "wakeup_bottom_ad",

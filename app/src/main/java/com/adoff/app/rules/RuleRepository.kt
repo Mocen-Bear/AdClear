@@ -42,8 +42,15 @@ class RuleRepository(private val context: Context) {
         version = maxVersion
     }
 
-    fun forPackage(packageName: String): List<AdRule> =
-        byPackage[packageName].orEmpty() + genericRules
+    /**
+     * 取该包可用规则：专属规则优先。
+     * 有专属规则时不再附带 `*` 通用规则，避免通用规则的坐标兜底
+     * 或宽泛选择器作用到已有专属规则的应用上。
+     */
+    fun forPackage(packageName: String): List<AdRule> {
+        val dedicated = byPackage[packageName].orEmpty()
+        return if (dedicated.isNotEmpty()) dedicated else genericRules
+    }
 
     /** 只返回该包专属规则，不含 `*` 通用规则；用于开屏窗口计算。 */
     fun packageRules(packageName: String): List<AdRule> =
@@ -133,13 +140,21 @@ class RuleRepository(private val context: Context) {
                 }
                 if (selectors.isEmpty()) continue
 
+                val coordArr = obj.optJSONArray("coord")
+                val coordX = coordArr?.optDouble(0)?.takeIf { !it.isNaN() }?.toFloat()
+                    ?.takeIf { it in 0f..1f }
+                val coordY = coordArr?.optDouble(1)?.takeIf { !it.isNaN() }?.toFloat()
+                    ?.takeIf { it in 0f..1f }
+
                 rules += AdRule(
                     id = id,
                     packageName = packageName,
                     activityRegex = activity,
                     windowMs = windowMs,
                     trigger = trigger,
-                    selectors = selectors
+                    selectors = selectors,
+                    coordX = coordX,
+                    coordY = coordY
                 )
             }
             version to rules
